@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import pytest
-from shape_inference_test import TestShapeInferenceHelper
+from shape_inference_test_utils import TestShapeInferenceHelper
 
 import onnx.parser
 from onnx import TensorProto
@@ -51,6 +51,18 @@ class TestDataPropagation(TestShapeInferenceHelper):
                 make_tensor_value_info("shape", TensorProto.INT64, (3,)),
                 make_tensor_value_info("y", TensorProto.INT32, (3, 4, 5)),
             ],
+            data_prop=True,
+        )
+
+    def test_excessive_input_length_is_not_materialized(self) -> None:
+        graph = self._make_graph(
+            [("x", TensorProto.FLOAT, (2**31,))],
+            [make_node("Cast", ["x"], ["y"], to=TensorProto.INT64)],
+            [],
+        )
+        self._assert_inferred(
+            graph,
+            [make_tensor_value_info("y", TensorProto.INT64, (2**31,))],
             data_prop=True,
         )
 
