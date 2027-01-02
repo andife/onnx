@@ -524,7 +524,7 @@ def _is_valid_filename(filename: str) -> bool:
     The result is the same on every platform, so that a saved model can also be
     loaded on Windows.
     """
-    if not re.match('^[^<>:;,?"*|/]+$', filename):
+    if not re.fullmatch(r'[^<>:;,?"*|/\\\x00-\x1f]+', filename):
         return False
     # Windows removes a dot or space at the end of a name.
     if filename.endswith((".", " ")):
